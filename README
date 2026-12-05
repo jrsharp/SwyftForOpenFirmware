@@ -1,0 +1,11 @@
+Swyft for OpenFirmware
+====
+
+I read a rumor that there was once an implementation of Information Appliance's
+Swyft firmware for the original Macintosh (Mac Plus?)...  While I'd love to
+eventually reproduce this effort itself, I've been more intrigued by the
+prospect of taking the latest available Canon Cat source code (written in
+Forth) and targetting the OpenFirmware environment of the "New World" PPC
+Macs.  While undoubtedly a complex task, I think it's now in the reach of
+the latest LLM models, especially if the OpenFirmware environment emulated
+in qemu is used to iterate and validate along the way.  What say you, Claude? ;)
