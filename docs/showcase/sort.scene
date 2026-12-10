@@ -1,0 +1,8 @@
+send '\x02TO BUY\x1b' 6
+show 180 - "Sorting a list"
+send '\x06milk\x1b' 5
+show 100 right "LEAP to the start"
+send '\x06\r\r' 5; send '\x02' 2; send '\x1b' 5
+show 150 "left right" "LEAP to the end, and both LEAP keys"
+send '\x15,' 8
+show 300 use-front "USE FRONT-comma:  SORT"

@@ -1,0 +1,9 @@
+LEAPING
+
+The Cat has no mouse, no arrows and no scroll bar. To go somewhere, hold down a LEAP key and type what you see there. The cursor is already on its way after the first letter.
+
+A quick brown fox jumps over a lazy dog. It is faster than finding the mouse, and your hands never leave the keys.
+
+If that was not the fox you had in mind, LEAP AGAIN and go to the next fox. There may be another fox further on.
+
+There are two LEAP keys. One goes forward, the other goes back.

@@ -1,0 +1,5 @@
+A PROGRAM
+
+: greet  ." What is your name?"  query  ." Hello, " type ;
+
+greet
