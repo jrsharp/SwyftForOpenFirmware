@@ -1,0 +1,12 @@
+send '\x02FORTH\x1b' 6
+show 200 - "Programming, in the text"
+send '\x06: stars\x1b' 5
+show 170 right "LEAP to a line of Forth"
+send '\x15\x7f' 7
+show 170 use-front "USE FRONT-ERASE is ANSWER:  it's compiled"
+send '\x068 stars\x1b' 5
+show 110 right "LEAP to a line that uses it"
+send '\x15\x7f' 8
+show 190 use-front "ANSWER:  it runs"
+send '\x0620 stars\x1b' 5; send '\x15\x7f' 8
+show 300 use-front "the firmware counts in hex"

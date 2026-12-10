@@ -1,0 +1,14 @@
+send '\x02EDITING\x1b' 6
+show 180 - "Highlight, ERASE and UNDO"
+send '\x06wet\x1b' 5
+show 130 right "LEAP to one end:  wet"
+send '\x06 perf' 5
+show 130 right "LEAP to the other end:  perf"
+send '\x02' 2; send '\x1b' 5
+show 190 "left right" "both LEAP keys:  highlighted"
+send '\x7f' 6
+show 200 - "ERASE"
+send '\x1a' 6
+show 170 - "UNDO"
+send '\x1a' 6
+show 220 - "and UNDO again takes that back"

@@ -1,0 +1,9 @@
+FORTH
+
+The Mac's firmware speaks Forth, and the editor can talk to it.
+
+: stars  0 do 2a emit loop ;
+
+8 stars
+
+20 stars

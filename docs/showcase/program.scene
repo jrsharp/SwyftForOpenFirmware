@@ -1,0 +1,12 @@
+send '\x02A PROG\x1b' 6
+show 200 - "A program asks, and you answer"
+send '\x06: greet\x1b' 5; send '\x15\x7f' 8
+show 170 use-front "ANSWER:  compile it"
+send '\x06greet\r\x1b' 5
+show 110 right "LEAP to its name"
+send '\x15\x7f' 9
+show 180 use-front "ANSWER:  it asks a question, in the text"
+write "Ada" "write a reply, with the whole editor to hand"
+show 120 - "write a reply, with the whole editor to hand"
+send '\x15\x7f' 9
+show 300 use-front "ANSWER:  and it carries on"

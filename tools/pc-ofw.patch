@@ -1,0 +1,277 @@
+diff --git a/cpu/x86/Linux/Makefile b/cpu/x86/Linux/Makefile
+index 042e8120..d9502960 100644
+--- a/cpu/x86/Linux/Makefile
++++ b/cpu/x86/Linux/Makefile
+@@ -3,7 +3,7 @@
+ BP=../../..
+ 
+ # Flags for the OS and CPU
+-MFLAGS = -m32
++MFLAGS = -m32 -march=i386
+ 
+ OPT = -O
+ CFLAGS	= -g ${MFLAGS} -DTARGET_X86
+diff --git a/cpu/x86/pc/biosload/fw.bth b/cpu/x86/pc/biosload/fw.bth
+index e126fb59..cc4c73f8 100644
+--- a/cpu/x86/pc/biosload/fw.bth
++++ b/cpu/x86/pc/biosload/fw.bth
+@@ -314,6 +314,37 @@ devalias net /wlan
+ fload ${BP}/cpu/x86/pc/biosload/memtest.fth
+ [then]
+ 
++[ifdef] grub-loaded
++\ GRUB has put the screen in a graphics mode, and there is no driver here
++\ to write on it.  So that a machine which stops while starting shows how
++\ far it got, each step of starting (each message the serial port gets)
++\ lights a small square at the top of the screen, from the left.
++0 value #marks
++: grub-fb?  ( -- flag )
++   h# 4f0 @ h# 2badb002 =  if  h# 4f4 @ @ h# 1000 and 0<>  else  false  then
++;
++: grub-mark  ( -- )
++   grub-fb? 0=  if  exit  then
++   h# 4f4 @ h# 6c + c@ 7 + 3 rshift           ( bytes/pixel )
++   d# 10 0  do                                ( bytes/pixel )
++      h# 4f4 @ h# 58 + @                      ( b/p fb )
++      h# 4f4 @ h# 60 + @  d# 8 i +  *  +      ( b/p line-adr )
++      over  #marks d# 14 * d# 8 +  *  +       ( b/p adr )
++      over d# 10 *  h# ff fill                ( b/p )
++   loop  drop
++   #marks 1+ to #marks
++;
++: mark-message  ( adr len -- adr len )  grub-mark  ;
++' mark-message to ?message-code
++\ Words after the firmware's name in GRUB's  multiboot  line:
++\   nousb   do not look for USB devices
++: grub-said?  ( adr len -- flag )
++   h# 4f0 @ h# 2badb002 <>  if  2drop false exit  then
++   h# 4f4 @ @ 4 and 0=  if  2drop false exit  then
++   h# 4f4 @ h# 10 + @  cscount  sindex  0>=
++;
++[then]
++
+ : probe-all  ( -- )
+    " probe-" do-drop-in
+    ." probe-pci"  cr
+@@ -327,8 +358,12 @@ fload ${BP}/cpu/x86/pc/biosload/memtest.fth
+    power-cycle-usb
+ [then]
+    probe-usb
++[else]
++[ifdef] grub-loaded
++   " nousb" grub-said? 0=  if  probe-usb  then
+ [else]
+    probe-usb
++[then]
+    report-net
+ [then]
+    report-disk
+@@ -347,6 +382,20 @@ fload ${BP}/cpu/x86/pc/biosload/memtest.fth
+ : c1-idle  ( -- )  interrupts-enabled?  if  halt  then  ;
+ ' c1-idle to stdin-idle
+ 
++[ifdef] grub-loaded
++\ What GRUB loaded with us: its first module is Forth, and is run.
++\ (reset.bth kept GRUB's sign and the address of its information.)
++: grub-module  ( n -- adr len )
++   h# 4f4 @  h# 18 + @  swap 4 lshift +  dup @  swap 4 + @  over -
++;
++: grub-start  ( -- )
++   h# 4f0 @ h# 2badb002 <>  if  exit  then
++   h# 4f4 @ @ 8 and 0=  if  exit  then
++   h# 4f4 @ h# 14 + @ 0=  if  exit  then
++   0 grub-module  ['] evaluate catch  ?dup  if  .error  then
++;
++[then]
++
+ : startup  ( -- )
+    standalone?  0=  if  exit  then
+    ." calibrate-ms"  cr
+@@ -380,6 +429,9 @@ fload ${BP}/cpu/x86/pc/biosload/memtest.fth
+    cr cr
+ 
+    ." Type 'help-linux' to learn about Linux loading options" cr
++[then]
++[ifdef] grub-loaded
++   grub-start
+ [then]
+    quit
+ ;
+diff --git a/cpu/x86/pc/biosload/ofw.bth b/cpu/x86/pc/biosload/ofw.bth
+index b3d36253..073dfd15 100644
+--- a/cpu/x86/pc/biosload/ofw.bth
++++ b/cpu/x86/pc/biosload/ofw.bth
+@@ -169,7 +169,7 @@ writing floppyofw.img
+ [then]
+ 
+ [ifdef] grub-loaded
+-   ofd @ fsize h# 60 -  pad !      \ file size; store in memory for convenience below
++   ofd @ fsize h# 84 -  pad !      \ file size; store in memory for convenience below
+    h# 44 ofd @ fseek        \ Seek to file size field; see elfhdr.bth
+    pad 4 ofd @ fputs        \ Patch file size
+    pad 4 ofd @ fputs        \ Patch memory size
+diff --git a/cpu/x86/pc/biosload/probemem.fth b/cpu/x86/pc/biosload/probemem.fth
+index 8f9585a6..245cb4d9 100644
+--- a/cpu/x86/pc/biosload/probemem.fth
++++ b/cpu/x86/pc/biosload/probemem.fth
+@@ -4,7 +4,18 @@ purpose: Create memory node properties and lists
+ dev /memory
+ 
+ : cmos@   ( offset -- byte )  h# 70 pc!  h# 71 pc@  ;
++: grub?  ( -- flag )
++[ifdef] grub-loaded
++   h# 4f0 @ h# 2badb002 =
++[else]
++   false
++[then]
++;
+ : /ram  ( -- #bytes )
++   \ GRUB knows: the memory above 1 MB, in units of 1024 bytes
++   grub?  if
++      h# 4f4 @ 8 + @  d# 10 lshift  h# 10.0000 +  h# fff0.0000 and  exit
++   then
+    mem-info-pa la1+ l@ 
+ 
+ \   \ The BIOS puts the number of kilobytes of extended memory in CMOS memory
+@@ -29,7 +40,10 @@ dev /memory
+ 
+ \ Release some of the first meg, between the page tables and the DOS hole,
+ \ for use as DMA memory.
++   \ (what GRUB tells us is somewhere below the DOS hole: that is left alone)
++   grub? 0=  if
+    mem-info-pa 2 la+ l@   h# a.0000  release-range  \ Below DOS hole
++   then
+ 
+ [ifdef] virtual-mode
+    h# 10.0000  dropin-base over -  release
+diff --git a/cpu/x86/pc/biosload/reset.bth b/cpu/x86/pc/biosload/reset.bth
+index c56e8e7b..3de35543 100644
+--- a/cpu/x86/pc/biosload/reset.bth
++++ b/cpu/x86/pc/biosload/reset.bth
+@@ -16,8 +16,10 @@ hex
+ fload ${BP}/cpu/x86/pc/finddi.fth			\ find-dropin and other tools
+ fload ${BP}/cpu/x86/pc/port80.fth	\ Port 80 output
+ 
+-h#  3e.0000 constant inflate-base
+-h#  30.0000 constant workspace
++\ (Swyft: GRUB puts its modules from 1 MB up, and ours are several MB;
++\ these were at 3e.0000 and 30.0000, in the middle of them.)
++h# 38e.0000 constant inflate-base
++h# 380.0000 constant workspace
+ 
+ start-assembling
+ 
+@@ -59,6 +61,12 @@ d# 1024 d# 768 wljoin constant TARGET_RES
+ d# 16 constant TARGET_BPP
+ 
+ label startup
++[ifdef] grub-loaded
++   \ what GRUB hands over (its sign, and where its information is), kept
++   \ where the BIOS leaves sixteen bytes for programs to tell each other things
++   ax  h# 4f0 #)  mov
++   bx  h# 4f4 #)  mov
++[then]
+    h# 10 port80
+    cli cld
+ 
+diff --git a/cpu/x86/pc/elfhdr.fth b/cpu/x86/pc/elfhdr.fth
+index 0499c220..feee519d 100644
+--- a/cpu/x86/pc/elfhdr.fth
++++ b/cpu/x86/pc/elfhdr.fth
+@@ -15,7 +15,7 @@ purpose: Create an ELF format
+ 
+ dropin-base  h# 20 + to elf-entry   \ Skip OBMD header in RAM copy
+ 1 to #pheaders                      \ The pheader causes the image to be copied to RAM
+-h# 54 h# 0c +  to file-offset       \ Copy start after pheader + multiboot header (0c)
++h# 54 h# 30 +  to file-offset       \ Copy start after pheader + multiboot header (30)
+ dropin-base to elf-addr             \ Copy file image directly to dropin-base
+ [then]
+ 
+@@ -77,11 +77,14 @@ create elf-header
+ [ifdef] grub-loaded 
+   \ "Multiboot" header that GRUB looks for
+   h# 1BADB002 ,         \ 0x54 signature
+-  h#        0 ,         \ 0x58 flags
+-  h# 1BADB002 negate ,  \ 0x5c checksum: -(signature + flags)
+-                        \ 0x60 End 
++  h#        4 ,         \ 0x58 flags: a graphics mode is wanted
++  h# 1BADB006 negate ,  \ 0x5c checksum: -(signature + flags)
++  0 , 0 , 0 , 0 , 0 ,   \ 0x60 addresses, not used with ELF
++  0 ,                   \ 0x74 linear graphics
++  d# 1024 , d# 768 , d# 32 ,  \ 0x78 preferred width, height, depth
++                        \ 0x84 End
+ [else]
+-  here  h# 60 h# 54 -  dup allot  erase  \ Pad to make the size consistent
++  here  h# 84 h# 54 -  dup allot  erase  \ Pad to make the size consistent
+ [then]
+ 
+ \ The total size, including the dropin header, will be h# 80 
+diff --git a/dev/usb2/hcd/hcd.fth b/dev/usb2/hcd/hcd.fth
+index 24fcbbb3..dc5a91b8 100644
+--- a/dev/usb2/hcd/hcd.fth
++++ b/dev/usb2/hcd/hcd.fth
+@@ -8,7 +8,7 @@ defer unstall-pipe  ( pipe -- )		' drop to unstall-pipe
+ headers
+ 
+ d#  50 constant nodata-timeout
+-d# 500 constant data-timeout
++d# 5000 constant data-timeout  \ (Swyft: was 500; a floppy drive can be slow to answer)
+ 
+ : int-property  ( n name$ -- )     rot encode-int  2swap property  ;
+ : str-property  ( str$ name$ -- )  2swap encode-string 2swap  property  ;
+diff --git a/dev/usb2/hcd/uhci/bulk.fth b/dev/usb2/hcd/uhci/bulk.fth
+index 583778fe..b1a5e91b 100644
+--- a/dev/usb2/hcd/uhci/bulk.fth
++++ b/dev/usb2/hcd/uhci/bulk.fth
+@@ -5,7 +5,7 @@ hex
+ headers
+ 
+ d# 500 instance value bulk-in-timeout
+-d# 500 constant bulk-out-timeout
++d# 10000 constant bulk-out-timeout  \ (Swyft: a floppy starts its motor first)
+ 
+ 0 instance value bulk-in-pipe
+ 0 instance value bulk-out-pipe
+diff --git a/dev/usb2/hcd/uhci/qhtd.fth b/dev/usb2/hcd/uhci/qhtd.fth
+index 8df1cc0e..ff25bf83 100644
+--- a/dev/usb2/hcd/uhci/qhtd.fth
++++ b/dev/usb2/hcd/uhci/qhtd.fth
+@@ -298,21 +298,34 @@ defer process-hc-status
+ 
+ : qh-done?  ( qh -- done? )  >hcqh-elem le-l@  TERMINATE and  ;
+ 
++\ (Swyft) The controller stops at a TD that the device refused, and never
++\ gets to the end of the queue: without this a refusal is only noticed
++\ when the time is up.  (Addresses here are physical ones.)
++: qh-refused?  ( qh -- flag )
++   >hcqh-elem le-l@  dup TERMINATE and  if  drop false exit  then
++   h# f invert and  >hctd-stat le-l@
++   dup TD_STAT_ACTIVE and 0=  swap TD_STAT_STALLED and 0<>  and
++;
++
+ : done?  ( qh -- error? )
+    begin
+       process-hc-status  usb-error  if
+          true
+       else
+          dup pull-qhtds
+-         dup qh-done? ?dup 0=   if
+-            1 ms
+-	    timeout 1- dup to timeout 0=
++         dup qh-refused?  if
++            " Stalled" USB_ERR_STALL set-usb-error  true
++         else
++            dup qh-done? ?dup 0=   if
++               1 ms
++               timeout 1- dup to timeout 0=
++            then
+          then
+       then
+    until
+ 
+    ( qh ) dup qh-done? 0=  if
+-      " Timeout" USB_ERR_TIMEOUT set-usb-error
++      usb-error 0=  if  " Timeout" USB_ERR_TIMEOUT set-usb-error  then
+       TERMINATE over >hcqh-elem le-l!		\ Terminate QH
+       push-qhtds
+       1 ms

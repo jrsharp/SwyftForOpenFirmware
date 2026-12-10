@@ -1,0 +1,7 @@
+A WEEKEND AWAY
+
+     Room      room:3*120
+     Meals     meals:4*45
+     In all    room+meals
+
+Sums are done in the text, where you wrote them.

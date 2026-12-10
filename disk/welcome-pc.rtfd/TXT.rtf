@@ -1,0 +1,38 @@
+{\rtf1\ansi\deff0{\fonttbl{\f0\fmodern Courier;}}
+\paperw12240\paperh15840\margl1008\margr1728\margt1440\margb1440
+\pard\tx1440\tx4464\f0\fs24 Swyft for Open Firmware: the Canon Cat editor, in firmware.\par
+A Cat, for now. To leave: LEAP to a number, Windows-Backspace.\par
+========================= LEAVING =========================\par
+{{\NeXTGraphic harddisk.png \width1152 \height720
+}\'ac}\tab 1  The PC's system\tab boot hd\par
+\par
+{{\NeXTGraphic linux.png \width1152 \height240
+}\'ac}\tab 2  A small Linux\tab boot linux\par
+{{\NeXTGraphic restart.png \width1152 \height240
+}\'ac}\tab 3  Restart\tab reset-all\par
+{{\NeXTGraphic clock.png \width1152 \height240
+}\'ac}\tab 4  Clock\tab get-msecs decimal .\par
+\par
+===========================================================\par
+\par
+Or just stay and write.\par
+\par
+\pard
+This is Jef Raskin's design of 1987. No operating system has been started: only Open Firmware and its Forth, which read the Cat's original source text and compiled it a moment ago.\par
+\par
+There are no files and no modes. Everything is this one text. Type to add to it. ERASE (Backspace) removes the character at the cursor; UNDO (ctrl-Z) takes back the last thing you did. The cursor keys move as you expect.\par
+\par
+To go further, LEAP: hold a LEAP key (an Alt key: the right one leaps forward, the left one backward) and type a few letters of where you want to be, then let go. USE FRONT (a Windows key, the menu key or the right Ctrl) with LEAP held finds the next match. To highlight, LEAP to one end of what you want, then to the other, then press both LEAP keys together.\par
+\par
+USE FRONT gives commands. USE FRONT-Backspace is ANSWER: the line the cursor is on, after its last tab, is handed to the firmware to carry out, and whatever the firmware prints in reply is put into the text. That is all the menu above is, and you can change it (a label, a tab, the command): here, or in welcome-pc.rtfd, the document this start-up disk is made from. Anything else the firmware understands can be typed and answered the same way; highlight some text first and only that is sent. ctrl-C returns to the firmware's ok prompt, which is on the serial port.\par
+\par
+The first entry is the way back to what this machine usually runs, Windows included: "boot hd" starts the first hard disk as the machine itself would have. The machine restarts, and the stick hands over to that disk instead of coming back here. "boot hd2" is the second disk, and "boot hd:2" the first one's second partition.\par
+\par
+"boot linux" starts a very small Linux that came on the stick with this, if one was put there: a kernel and a shell, all in memory, started by the firmware itself. It can use the network card (ping, telnet, wget), which on some PCs the Cat cannot. "reboot -f" there comes back here.\par
+\par
+With a floppy disk in the drive, USE FRONT-L (DISK) saves to it and reads it, as on the Cat; a disk found in the drive at start-up is opened. The same disks work on a Mac, and the small Linux can prepare them too. Without a disk, nothing typed here is kept when the machine is turned off.\par
+\par
+The other commands are where the Cat had them, on USE FRONT with a letter. Highlight some text and try USE FRONT-W for bold, Q for underline, E for capitals. In a paragraph, USE FRONT-T changes the justification and USE FRONT-U the line spacing. Highlight some lines and USE FRONT-comma sorts them. Page Down starts a new page and shift-Page Down a new document. README.md has the whole table, with what is not there yet.\par
+\par
+The margins are set on the ruler: hold USE FRONT, press [ for the left margin, - for the indent or = for the right margin, keep USE FRONT held and tap the LEAP keys to move the marker, then let go. Hold USE FRONT-N (EXPLAIN) after the screen flashes to see what went wrong.\par
+}

@@ -1,0 +1,9 @@
+TEXT=$R/disk/welcome.rtfd
+send '\x02Swyft for\x1b' 8
+show 220 - "The boot menu is only text"
+send '\x06Mac OS X\x1b' 6
+show 200 right "LEAP to Mac OS X:  ANSWER would start it"
+send '\x06Clock\x1b' 6
+show 130 right "LEAP to any command"
+send '\x15\x7f' 9
+show 300 use-front "ANSWER:  the reply goes into the text"

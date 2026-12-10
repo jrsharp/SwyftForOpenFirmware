@@ -1,0 +1,22 @@
+# LEAP
+L="hold LEAP, and type:  "
+send '\x02LEAPING\x1b' 6
+show 220 - "No mouse.  To go somewhere, LEAP."
+send '\x06' 2
+show 110 right "hold LEAP"
+type 'fox' right "$L"
+show 90 right "$L""fox"
+send '\x1b' 3
+show 170 - "let go:  you're there"
+send '\x06' 2; send '\x06' 4
+show 130 "right use-front" "LEAP AGAIN:  the next fox"
+send '\x06' 4
+show 130 "right use-front" "LEAP AGAIN:  and the next"
+send '\x1b' 3
+show 130 - "let go"
+send '\x02' 2
+show 110 left "the other LEAP goes back"
+type 'mouse' left "$L"
+show 90 left "$L""mouse"
+send '\x1b' 3
+show 250 - "That's all there is to it."
