@@ -1,0 +1,8 @@
+sum() { send "\\x06$1\\x1b" 5; send "\\x06$2" 5; send '\x02' 2; send '\x1b' 5; show 120 "left right" "highlight a sum"
+        send '\x15g' 9; show "$3" use-front "USE FRONT-G:  CALC"; }
+send '\x02A WEEK\x1b' 6
+show 200 - "Sums, done where you wrote them"
+sum 'room:' '0\r' 150
+sum 'meals:' '5\r' 150
+sum 'room+' 's\r' 200
+show 220 - "a sum can use another one by name"

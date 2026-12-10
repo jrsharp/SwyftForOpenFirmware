@@ -1,0 +1,19 @@
+send '\x02A NOTE\x1b' 6; send '\x06S\r' 4; send '\x02' 2; send '\x1b' 5
+show 150 - "Highlight a heading"
+send '\x15w' 6
+show 130 use-front "USE FRONT-W:  bold"
+send '\x15q' 6
+show 130 use-front "USE FRONT-Q:  underline"
+send '\x15t' 6
+show 130 use-front "USE FRONT-T:  justify, to the centre"
+send '\x06lives\x1b' 5
+show 90 right "LEAP to the paragraph"
+send '\x15t' 5; send '\x15t' 5; send '\x15t' 6
+show 160 use-front "USE FRONT-T:  flush on both sides"
+send '\x15u' 5; send '\x15u' 6
+show 160 use-front "USE FRONT-U:  line spacing"
+send '\x0f' 2; send '[' 4
+show 100 use-front "USE FRONT-[  and the LEAP keys:  the margin"
+for n in 1 2 3 4; do send '\x0e' 2; show 30 "use-front right" "USE FRONT-[  and the LEAP keys:  the margin"; done
+send '\x0f' 7
+show 250 - "set on the ruler, at the foot of the screen"

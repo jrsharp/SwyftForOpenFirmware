@@ -1,0 +1,50 @@
+\ Swyft for Open Firmware
+\ Set up what the Cat's cold start would have, and run the editor.
+hex
+\ cursor up and down, on command slots no key of the Cat reached
+tok' lineup 12 cmd!   tok' linedown 18 cmd!
+\ UNDO was a key of its own.  It is ctrl-Z here, but Apple's firmware
+\ takes ctrl-Z for itself (it stops whatever is running), so UNDO is
+\ also USE FRONT-Z, which the Cat left unused.
+tok' Undo 2f cmd!
+: swyft-init ( -- )
+  hc text cat& top !                   \ the text starts where it always did
+  hc ramend dup cat& ramend !  cat& trkbuf !
+  cat& targeting on                    \ no learn strings or calc yet
+  cat <kcodes> cat& kcodes !
+  1e cat& time0 !  3 cat& time1 !
+  10 cat& base !
+  cat <#defaults> cat #defaults hc esize move
+  cat #defaults hc #ctrl hc esize move
+  hc idocpkt cat makedpkt
+  ['] editor-abort" to cat-abort"
+  0 klog# !  0 polls !  0 where !
+  0 ev-in !  0 ev-out !  0 leaping !  0 both !  0 uf-next !  0 esc-state !
+  0 uf-held !  0 uf-down !
+  get-msecs last-ms !
+  2 stage!  vinit ;
+\ Start with what is on the disk: a floppy if there is one, else the
+\ start-up disk floppy.bin.  That one cannot be written to, so it opens at
+\ its beginning, where the boot menu is, and not where it was left.
+\ (With a blank floppy in the drive it is the start-up disk too, and DISK
+\ then saves what is made of it on the floppy.)
+: load-disk ( -- )
+  disk-insert  t-idblock if
+    blk-out image-in  t-idblock if exit then then
+  cat getforward
+  disk-rw? @ 0= if cursor-home then
+  cat& dirtytext? off ;
+\ a command or word that is not in this port: the Cat's own way of
+\ saying no (a beep, and EXPLAIN tells why), not a firmware message
+: editor-undefined ( tok -- ) drop " That command is not here yet" cat error ;
+: swyft ( -- )                         \ run the editor; ctrl-C leaves it
+  1 stage!  swyft-init  3 stage!  lreset  cat initedde
+  4 stage!  ['] load-disk catch drop
+  5 stage!  rp-reset  cat initcalc  6 stage!
+  ['] editor-undefined to undefined  key-seen
+  begin lreset [ c' re ] literal catch d# -99 = if may? else false then until
+  undim
+  ['] say-undefined to undefined ;
+\ debugging: show the text on the console (both sides of the gap)
+: .chars ( addr end -- ) swap ?do i c@ dup 20 7f within if emit else ." <" . ." >" then loop ;
+: .text ( -- ) cr cat bot cat gap .chars ."  [gap] " cat beot cat eot .chars cr ;

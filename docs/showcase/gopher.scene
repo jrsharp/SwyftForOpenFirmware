@@ -1,0 +1,17 @@
+P="\\x15'"
+send '\x02NOTES\x1b' 6
+show 200 - "Gopher, from an address in your own notes"
+send '\x06gopher:\x1b' 5
+show 120 right "LEAP to the address"
+send "$P" 170
+show 320 use-front "USE FRONT-' is PHONE:  here's the page"
+send '\x06Model Three\x1b' 6
+show 170 right "LEAP around it, like any text"
+send '\x02Logo\x1b' 6
+show 130 left "LEAP to the picture"
+send "$P" 220
+show 320 use-front "PHONE"
+send '\x06(back\x1b' 6
+show 120 right "LEAP to (back)"
+send "$P" 170
+show 260 use-front "PHONE"
