@@ -1,0 +1,36 @@
+{\rtf1\ansi\deff0{\fonttbl{\f0\fmodern Courier;}}
+\paperw12240\paperh15840\margl1008\margr1728\margt1440\margb1440
+\pard\tx1440\tx4464\f0\fs24 Swyft for Open Firmware: the Canon Cat editor, in firmware.\par
+To boot: LEAP to an entry by its number, press option-delete.\par
+======================== BOOT MENU ========================\par
+{{\NeXTGraphic macosx.png \width1152 \height720
+}\'ac}\tab 1  Mac OS X\tab boot hd:,\\\\:tbxi\par
+{{\NeXTGraphic cdrom.png \width1152 \height720
+}\'ac}\tab 2  CD-ROM\tab boot cd:,\\\\:tbxi\par
+\par
+{{\NeXTGraphic picker.png \width1152 \height240
+}\'ac}\tab 3  Boot picker\tab multi-boot\par
+{{\NeXTGraphic restart.png \width1152 \height240
+}\'ac}\tab 4  Restart\tab reset-all\par
+{{\NeXTGraphic power.png \width1152 \height240
+}\'ac}\tab 5  Shut down\tab shut-down\par
+{{\NeXTGraphic clock.png \width1152 \height240
+}\'ac}\tab 6  Clock\tab get-msecs decimal .\par
+\par
+===========================================================\par
+\par
+Or just stay and write.\par
+\par
+\pard
+This is Jef Raskin's design of 1987. Nothing else has been started: no operating system, only the firmware's Forth, which read the Cat's original source text and compiled it a moment ago.\par
+\par
+There are no files and no modes. Everything is this one text. Type to add to it. ERASE (delete) removes the character at the cursor; UNDO (option-Z; ctrl-Z on a serial console) takes back the last thing you did. The cursor keys move as you expect.\par
+\par
+To go further, LEAP: hold a LEAP key (a command key) and type a few letters of where you want to be, then let go. USE FRONT (option) with LEAP held finds the next match. To highlight, LEAP to one end of what you want, then to the other, then press both LEAP keys together. On a serial console, where no key can be held, press ctrl-F (forward) or ctrl-B (backward), type the letters, then ESC.\par
+\par
+USE FRONT (option, or ctrl-U then a key) gives commands. USE FRONT-L is DISK: it saves this text when you have changed it, or reads the disk again when you have not. USE FRONT-ERASE is ANSWER: the line the cursor is on, after its last tab, is handed to the firmware to carry out, and whatever the firmware prints in reply is put into the text. That is all the menu above is, and you can change it (a label, a tab, the command): here, saved on a floppy, or in welcome.rtfd, the document this start-up disk is made from. Anything else the firmware understands can be typed and answered the same way; highlight some text first and only that is sent. ctrl-C returns to the firmware's ok prompt.\par
+\par
+The other commands are where the Cat had them, on USE FRONT with a letter. Highlight some text and try USE FRONT-W for bold, Q for underline, E for capitals. In a paragraph, USE FRONT-T changes the justification and USE FRONT-U the line spacing. Highlight some lines and USE FRONT-comma sorts them. ctrl-L starts a new page and ctrl-K a new document. README.md has the whole table, with what is not there yet.\par
+\par
+The margins are set on the ruler: hold USE FRONT, press [ for the left margin, - for the indent or = for the right margin, keep USE FRONT held and tap the LEAP keys to move the marker, then let go. Hold USE FRONT-N (EXPLAIN) after the screen flashes to see what went wrong.\par
+}
